@@ -191,6 +191,21 @@ jobs:
           body: |
             GitLab pipeline for ${{ steps.env_name.outputs.name }} has been submitted for this commit: ${{ steps.trigger.outputs.web_url }}
 
+  # Test github ref and tag matching for deploy-qa job
+  test-deploy-qa:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Test github.ref and tag matching
+        run: |
+          echo "github.ref: $GITHUB_REF"
+          echo "github.event.release.tag_name: $GITHUB_EVENT_RELEASE_TAG_NAME"
+          if [[ "$GITHUB_REF" == refs/tags/v* && "$GITHUB_REF" == *-rc* && "$GITHUB_REF" == "refs/tags/v$GITHUB_EVENT_RELEASE_TAG_NAME" ]]; then
+            echo "Deploy QA conditions met."
+          else
+            echo "Deploy QA conditions not met."
+          fi
+
   # Trigger GitLab QA deploy pipeline
   # Only on tags with "rc" in them, and if the version matches the current pre-release tag in the GitHub repo.
   deploy-qa:
